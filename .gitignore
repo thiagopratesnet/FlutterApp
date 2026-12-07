@@ -1,8 +1,8 @@
 # Flutter / Dart
 .dart_tool/
+.pub-cache/
 .packages
 build/
-pubspec.lock
 doc/api/
 *.dart.js
 *.info.json
@@ -18,8 +18,12 @@ doc/api/
 .env.*
 !.env.example
 
-# Firebase / FlutterFire (Roteiro 1 & 2)
+# Firebase / FlutterFire
+# (lib/firebase_options.dart e pubspec.lock DEVEM ser versionados - roteiro item 4.4)
 .firebase/
-lib/firebase_options.dart
 android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
+
+# IDE (gerados pelo flutter create)
+.idea/
+*.iml

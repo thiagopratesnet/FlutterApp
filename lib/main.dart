@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-// Após rodar `flutterfire configure --project=flutter-app-3883`, descomente a linha abaixo:
-// import 'firebase_options.dart';
+// Gerado por `flutterfire configure --project=flutterapp-uesb --platforms=web`.
+import 'firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Após gerar firebase_options.dart via FlutterFire CLI, utilize:
-  // await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // Inicializa o Firebase com as opções da plataforma Web.
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const MobileApp());
 }
 
@@ -51,7 +51,7 @@ class HomePage extends StatelessWidget {
               ),
               SizedBox(height: 8),
               Text(
-                'Projeto Firebase: flutter-app-3883\nBranch de entrega: semana2',
+                'Projeto Firebase: flutterapp-uesb\nBranch de entrega: semana2',
                 textAlign: TextAlign.center,
               ),
             ],
