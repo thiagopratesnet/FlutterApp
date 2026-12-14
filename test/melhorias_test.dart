@@ -3,6 +3,7 @@
 // Não acessam o Firebase: verificam apenas regras de negócio em Dart puro.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app_uesb_academico/models/aluno.dart';
+import 'package:app_uesb_academico/models/turma.dart';
 
 // Cria um aluno de teste no ano atual com as notas informadas.
 Aluno _aluno(int id, String nome, double n1, double n2) => Aluno(
@@ -32,6 +33,31 @@ void main() {
     test('A situação não é gravada no Map do Firestore', () {
       final mapa = _aluno(3, 'Ana', 10.0, 9.0).toMap();
       expect(mapa.containsKey('situacao'), isFalse);
+    });
+  });
+
+  group('Melhoria 2 — estatísticas da turma', () {
+    test('Lista vazia não divide por zero', () {
+      final e = EstatisticasTurma.calcular([]);
+      expect(e.total, 0);
+      expect(e.aprovados, 0);
+      expect(e.reprovados, 0);
+      expect(e.mediaTurma, 0);
+      expect(e.percentualAprovacao, 0);
+    });
+
+    test('Calcula total, média da turma, aprovados e reprovados', () {
+      final e = EstatisticasTurma.calcular([
+        _aluno(1, 'Maria', 8.0, 6.0), // média 7,0 -> aprovado
+        _aluno(2, 'João', 5.0, 4.0), // média 4,5 -> reprovado
+        _aluno(3, 'Ana', 10.0, 9.0), // média 9,5 -> aprovado
+        _aluno(4, 'Lucas', 6.0, 7.0), // média 6,5 -> reprovado
+      ]);
+      expect(e.total, 4);
+      expect(e.aprovados, 2);
+      expect(e.reprovados, 2);
+      expect(e.mediaTurma, closeTo((7.0 + 4.5 + 9.5 + 6.5) / 4, 1e-9));
+      expect(e.percentualAprovacao, 50);
     });
   });
 }

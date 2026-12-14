@@ -7,6 +7,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 // Importa a classe que representa os dados de um aluno.
 import 'models/aluno.dart';
+// Melhoria: estatísticas e busca da turma, calculadas fora da interface.
+import 'models/turma.dart';
 // Importa o serviço responsável pelas operações no Firestore.
 import 'services/database_service.dart';
 
@@ -340,6 +342,12 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
               ],
             ),
             const SizedBox(height: 8),
+            // Melhoria: painel com o resumo da turma, recalculado a cada build.
+            if (!_carregando && _listaAlunos.isNotEmpty)
+              _PainelEstatisticas(
+                estatisticas: EstatisticasTurma.calcular(_listaAlunos),
+              ),
+            const SizedBox(height: 8),
             // Mostra um indicador enquanto o aplicativo consulta o banco.
             if (_carregando)
               const Center(child: CircularProgressIndicator())
@@ -405,6 +413,46 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
           ],
         ),
       ),
+    );
+  }
+}
+
+// Melhoria: widget sem estado que apresenta as estatísticas da turma.
+// Recebe os dados prontos; não acessa o banco nem altera estado.
+class _PainelEstatisticas extends StatelessWidget {
+  const _PainelEstatisticas({required this.estatisticas});
+
+  final EstatisticasTurma estatisticas;
+
+  @override
+  Widget build(BuildContext context) {
+    // Wrap quebra os itens em várias linhas quando a janela é estreita.
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        Chip(
+          avatar: const Icon(Icons.groups, size: 18),
+          label: Text('Alunos: ${estatisticas.total}'),
+        ),
+        Chip(
+          avatar: const Icon(Icons.calculate, size: 18),
+          label: Text(
+            'Média da turma: ${estatisticas.mediaTurma.toStringAsFixed(1)}',
+          ),
+        ),
+        Chip(
+          avatar: const Icon(Icons.check_circle, color: Colors.green, size: 18),
+          label: Text(
+            'Aprovados: ${estatisticas.aprovados} '
+            '(${estatisticas.percentualAprovacao.toStringAsFixed(0)}%)',
+          ),
+        ),
+        Chip(
+          avatar: const Icon(Icons.cancel, color: Colors.red, size: 18),
+          label: Text('Reprovados: ${estatisticas.reprovados}'),
+        ),
+      ],
     );
   }
 }
