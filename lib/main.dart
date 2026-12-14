@@ -366,6 +366,8 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
                     DataColumn(label: Text('Nota 2')),
                     // Quinta coluna: média calculada.
                     DataColumn(label: Text('Média Final')),
+                    // Sexta coluna (melhoria): situação calculada pela classe Aluno.
+                    DataColumn(label: Text('Situação')),
                   ],
                   // Cria uma linha da tabela para cada aluno da lista.
                   rows: _listaAlunos.map((aluno) {
@@ -380,10 +382,19 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
                             aluno.media.toStringAsFixed(1),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
-                              color: aluno.media >= 7
-                                  ? Colors.green
-                                  : Colors.red,
+                              // A regra de aprovação fica na classe Aluno.
+                              color: aluno.aprovado ? Colors.green : Colors.red,
                             ),
+                          ),
+                        ),
+                        DataCell(
+                          Chip(
+                            avatar: Icon(
+                              aluno.aprovado ? Icons.check_circle : Icons.cancel,
+                              color: aluno.aprovado ? Colors.green : Colors.red,
+                              size: 18,
+                            ),
+                            label: Text(aluno.situacao),
                           ),
                         ),
                       ],

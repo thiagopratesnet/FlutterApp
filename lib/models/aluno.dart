@@ -87,6 +87,18 @@ class Aluno extends Pessoa with Ano {
   // Getter calculado: retorna a média aritmética sem armazenar um campo extra.
   double get media => (nota1 + nota2) / 2;
 
+  /// MELHORIA (além do roteiro): SITUAÇÃO ACADÊMICA.
+  /// Constante de classe ('static const'): pertence à classe Aluno, não a cada
+  /// objeto, e concentra num só lugar a média mínima usada pela aplicação.
+  static const double mediaAprovacao = 7.0;
+
+  /// Getter calculado: indica se o aluno atingiu a média de aprovação.
+  bool get aprovado => media >= mediaAprovacao;
+
+  /// Getter calculado: texto da situação, usado na tabela da interface.
+  /// Não é gravado no Firestore porque pode ser obtido a partir das notas.
+  String get situacao => aprovado ? 'Aprovado' : 'Reprovado';
+
   /// CONVERSÃO PARA MAP:
   /// Serializa a instância em um dicionário (Map<String, dynamic>).
   /// Este formato de chave/valor é a estrutura nativa de documentos aceita pelo Firestore NoSQL.
