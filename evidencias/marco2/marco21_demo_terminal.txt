@@ -1,0 +1,17 @@
+00:00 +0: loading Y:/uesb/Mobile/FlutterApp/test/demo_marco21_test.dart
+00:00 +0: Demonstração do Marco 2.1 — classe Aluno 1. Cria o objeto Maria (matrícula 1234, ano atual, notas 8,0 e 6,0)
+Objeto criado: nome=Maria, matrícula=1234, ano=2026, nota1=8.0, nota2=6.0
+00:00 +1: Demonstração do Marco 2.1 — classe Aluno 2. Consulta a média, que deve ser 7,0
+Média calculada pelo getter media: 7.0
+00:00 +2: Demonstração do Marco 2.1 — classe Aluno 3. Converte o objeto para Map e 4. reconstrói a partir do Map
+toMap(): {id: 1234, nome: Maria, ano: 2026, nota1: 8.0, nota2: 6.0, media: 7.0}
+fromMap(): nome=Maria, matrícula=1234, ano=2026, média=7.0
+00:00 +3: Demonstração do Marco 2.1 — classe Aluno 5a. Recusa matrícula inválida (0 e negativa)
+Matrícula 0 recusada: O identificador deve ser estritamente positivo.
+Matrícula -1234 recusada: O identificador deve ser estritamente positivo.
+00:00 +4: Demonstração do Marco 2.1 — classe Aluno 5b. Recusa ano letivo fora do intervalo (2020 até o próximo ano)
+Ano 2010 recusado: Ano letivo inválido (deve estar entre 2020 e o próximo ano).
+Ano 2028 recusado: Ano letivo inválido (deve estar entre 2020 e o próximo ano).
+00:00 +5: Demonstração do Marco 2.1 — classe Aluno 5c. O setter também valida depois da criação do objeto
+Após tentativas inválidas pelo setter: matrícula=1234, ano=2026 (valores preservados)
+00:00 +6: All tests passed!
