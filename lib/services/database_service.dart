@@ -50,6 +50,17 @@ class DatabaseService {
     }
   }
 
+  // MELHORIA (além do roteiro): exclui o documento cujo ID é a matrícula.
+  // Mantém o padrão do serviço: a interface não acessa o Firestore diretamente.
+  Future<void> excluirAluno(int matricula) async {
+    try {
+      // delete() remove o documento; se ele não existir, o Firestore não gera erro.
+      await _alunosRef.doc(matricula.toString()).delete();
+    } catch (e) {
+      throw Exception('Falha ao excluir no Firestore: $e');
+    }
+  }
+
   // Consulta a coleção e devolve uma lista de objetos Aluno.
   Future<List<Aluno>> listarAlunos() async {
     try {

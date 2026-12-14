@@ -81,6 +81,8 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
   bool _carregando = false;
   // Indica se a gravação está em andamento e evita cliques repetidos.
   bool _salvando = false;
+  // Melhoria: matrícula que está sendo excluída (null quando nenhuma).
+  int? _excluindo;
 
   @override
   // Executado uma vez quando a tela é criada.
@@ -218,6 +220,53 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
       if (mounted) {
         setState(() => _salvando = false);
       }
+    }
+  }
+
+  // Melhoria: pede confirmação e exclui o aluno pelo DatabaseService.
+  Future<void> _excluir(Aluno aluno) async {
+    // Impede duas exclusões ao mesmo tempo.
+    if (_excluindo != null) return;
+
+    // showDialog devolve true se o usuário confirmar.
+    final confirmou = await showDialog<bool>(
+      context: context,
+      builder: (contexto) => AlertDialog(
+        title: const Text('Excluir aluno'),
+        content: Text(
+          'Excluir ${aluno.nome} (matrícula ${aluno.id})? '
+          'O registro será apagado do Firestore.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(contexto, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(contexto, true),
+            child: const Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+    if (confirmou != true || !mounted) return;
+
+    setState(() => _excluindo = aluno.id);
+    try {
+      await _dbService.excluirAluno(aluno.id);
+      // Atualiza a tabela para remover o aluno excluído.
+      await _atualizarLista();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${aluno.nome} foi excluído.')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Não foi possível excluir: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _excluindo = null);
     }
   }
 
@@ -412,6 +461,8 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
                     DataColumn(label: Text('Média Final')),
                     // Sexta coluna (melhoria): situação calculada pela classe Aluno.
                     DataColumn(label: Text('Situação')),
+                    // Sétima coluna (melhoria): ações sobre o registro.
+                    DataColumn(label: Text('Ações')),
                   ],
                   // Cria uma linha da tabela para cada aluno da lista.
                   rows: alunosExibidos.map((aluno) {
@@ -440,6 +491,25 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
                             ),
                             label: Text(aluno.situacao),
                           ),
+                        ),
+                        DataCell(
+                          // Mostra progresso na linha que está sendo excluída.
+                          _excluindo == aluno.id
+                              ? const SizedBox(
+                                  width: 24,
+                                  height: 24,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : IconButton(
+                                  tooltip: 'Excluir aluno',
+                                  icon: const Icon(Icons.delete_outline),
+                                  color: Colors.red,
+                                  onPressed: _excluindo == null
+                                      ? () => _excluir(aluno)
+                                      : null,
+                                ),
                         ),
                       ],
                     );
