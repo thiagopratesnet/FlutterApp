@@ -1,15 +1,16 @@
-name: flutter_app
-description: Aplicativo Flutter integrado ao Google Firebase — Desenvolvimento Mobile I (UESB 2026.2)
+name: app_uesb_academico
+description: "App Acadêmico UESB — Cadastro e Consulta de Alunos e Notas (Flutter Web + Firebase Firestore) — Desenvolvimento Mobile II (UESB 2026.2)"
 publish_to: "none"
 version: 1.0.0+1
 
 environment:
-  sdk: ">=3.0.0 <4.0.0"
+  sdk: ">=3.13.0 <4.0.0"
 
 dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
+  material_ui: ^1.12.0
   firebase_core: ^5.2.0
   cloud_firestore: ^7.2.0
 
