@@ -51,7 +51,9 @@ mixin Ano {
     if (novoAno >= 2020 && novoAno <= DateTime.now().year + 1) {
       _ano = novoAno;
     } else {
-      throw ArgumentError('Ano letivo inválido (deve estar entre 2020 e o próximo ano).');
+      throw ArgumentError(
+        'Ano letivo inválido (deve estar entre 2020 e o próximo ano).',
+      );
     }
   }
 }
@@ -75,7 +77,7 @@ class Aluno extends Pessoa with Ano {
     required int anoLetivo,
     this.nota1 = 0.0,
     this.nota2 = 0.0,
-  // super(nome) chama o construtor da classe Pessoa e inicializa o nome.
+    // super(nome) chama o construtor da classe Pessoa e inicializa o nome.
   }) : super(nome) {
     // Inicializa os atributos protegidos acionando os respectivos Setters de validação
     this.id = id;

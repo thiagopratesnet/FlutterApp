@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 // Importa o núcleo do Firebase para inicializar os serviços do projeto.
 import 'package:firebase_core/firebase_core.dart';
+
 // Importa as configurações geradas pelo FlutterFire para conectar ao projeto correto.
 import 'firebase_options.dart';
 // Importa a classe que representa os dados de um aluno.
@@ -18,9 +19,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Inicializa o Firebase com as opções da plataforma atual (neste roteiro, Web).
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   // Inicia a interface a partir do widget raiz AppAcademico.
   runApp(const AppAcademico());
@@ -121,14 +120,13 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
       if (!mounted) return;
       // Atualiza a lista local e solicita uma nova renderização.
       setState(() => _listaAlunos = alunos);
-    // Trata falhas de conexão, permissão ou leitura do banco.
+      // Trata falhas de conexão, permissão ou leitura do banco.
     } catch (e) {
       if (!mounted) return;
       // Exibe uma mensagem temporária na parte inferior da tela.
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Falha ao obter dados: $e')),
-      );
-    // finally executa mesmo se houver erro; encerra o indicador de carregamento.
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Falha ao obter dados: $e')));
+      // finally executa mesmo se houver erro; encerra o indicador de carregamento.
     } finally {
       if (mounted) {
         setState(() => _carregando = false);
@@ -156,7 +154,8 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
     );
 
     // Verifica se as duas notas são números finitos dentro do intervalo de 0 a 10.
-    final notasValidas = n1 != null &&
+    final notasValidas =
+        n1 != null &&
         n2 != null &&
         n1.isFinite &&
         n2.isFinite &&
@@ -213,8 +212,10 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
       );
     } catch (e) {
       if (!mounted) return;
+      // Matrícula duplicada (StateError) mostra só a mensagem, sem "Bad state:".
+      final mensagem = e is StateError ? e.message : '$e';
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Não foi possível cadastrar: $e')),
+        SnackBar(content: Text('Não foi possível cadastrar: $mensagem')),
       );
     } finally {
       if (mounted) {
@@ -257,14 +258,13 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
       // Atualiza a tabela para remover o aluno excluído.
       await _atualizarLista();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${aluno.nome} foi excluído.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('${aluno.nome} foi excluído.')));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Não foi possível excluir: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Não foi possível excluir: $e')));
     } finally {
       if (mounted) setState(() => _excluindo = null);
     }
@@ -333,9 +333,8 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
                         Expanded(
                           child: TextField(
                             // Liga o campo à variável que lê a primeira nota.
-                      controller: _nota1Controller,
-                            keyboardType:
-                                const TextInputType.numberWithOptions(
+                            controller: _nota1Controller,
+                            keyboardType: const TextInputType.numberWithOptions(
                               // Solicita teclado numérico que permita casas decimais.
                               decimal: true,
                             ),
@@ -349,9 +348,8 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
                         Expanded(
                           child: TextField(
                             // Liga o campo à variável que lê a segunda nota.
-                      controller: _nota2Controller,
-                            keyboardType:
-                                const TextInputType.numberWithOptions(
+                            controller: _nota2Controller,
+                            keyboardType: const TextInputType.numberWithOptions(
                               decimal: true,
                             ),
                             decoration: const InputDecoration(
@@ -384,10 +382,7 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
                 const Flexible(
                   child: Text(
                     'Alunos Registrados no Firestore',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                 ),
                 IconButton(
@@ -483,13 +478,23 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
                           ),
                         ),
                         DataCell(
-                          Chip(
-                            avatar: Icon(
-                              aluno.aprovado ? Icons.check_circle : Icons.cancel,
-                              color: aluno.aprovado ? Colors.green : Colors.red,
-                              size: 18,
-                            ),
-                            label: Text(aluno.situacao),
+                          // Row em vez de Chip: o Chip era cortado pela altura
+                          // padrão da linha da DataTable.
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                aluno.aprovado
+                                    ? Icons.check_circle
+                                    : Icons.cancel,
+                                color: aluno.aprovado
+                                    ? Colors.green
+                                    : Colors.red,
+                                size: 18,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(aluno.situacao),
+                            ],
                           ),
                         ),
                         DataCell(
