@@ -72,6 +72,8 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
   final _nota1Controller = TextEditingController();
   // Controla o texto digitado no campo Nota 2.
   final _nota2Controller = TextEditingController();
+  // Melhoria: controla o texto digitado no campo de busca da tabela.
+  final _buscaController = TextEditingController();
 
   // Lista local usada para preencher as linhas da tabela.
   List<Aluno> _listaAlunos = [];
@@ -99,6 +101,8 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
     _nota1Controller.dispose();
     // Libera os recursos usados pelo campo Nota 2.
     _nota2Controller.dispose();
+    // Libera os recursos usados pelo campo de busca.
+    _buscaController.dispose();
     super.dispose();
   }
 
@@ -219,6 +223,9 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
 
   @override
   Widget build(BuildContext context) {
+    // Melhoria: lista exibida na tabela após aplicar o termo de busca.
+    final alunosExibidos = filtrarAlunos(_listaAlunos, _buscaController.text);
+
     // Scaffold fornece a estrutura da tela: barra superior e área de conteúdo.
     return Scaffold(
       // Cria a barra superior com o título do aplicativo.
@@ -348,6 +355,28 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
                 estatisticas: EstatisticasTurma.calcular(_listaAlunos),
               ),
             const SizedBox(height: 8),
+            // Melhoria: busca por nome ou matrícula, sem nova consulta ao banco.
+            if (_listaAlunos.isNotEmpty)
+              TextField(
+                controller: _buscaController,
+                // Redesenha a tela a cada letra para atualizar o filtro.
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: 'Buscar por nome ou matrícula',
+                  prefixIcon: const Icon(Icons.search),
+                  border: const OutlineInputBorder(),
+                  // Botão para limpar a busca, exibido só quando há texto.
+                  suffixIcon: _buscaController.text.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: 'Limpar busca',
+                          icon: const Icon(Icons.clear),
+                          onPressed: () =>
+                              setState(() => _buscaController.clear()),
+                        ),
+                ),
+              ),
+            const SizedBox(height: 8),
             // Mostra um indicador enquanto o aplicativo consulta o banco.
             if (_carregando)
               const Center(child: CircularProgressIndicator())
@@ -355,6 +384,13 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
             else if (_listaAlunos.isEmpty)
               const Center(
                 child: Text('Nenhum aluno registrado no banco de dados.'),
+              )
+            // Melhoria: há alunos, mas nenhum corresponde à busca.
+            else if (alunosExibidos.isEmpty)
+              Center(
+                child: Text(
+                  'Nenhum aluno encontrado para "${_buscaController.text}".',
+                ),
               )
             else
               // Permite rolar horizontalmente a tabela em telas estreitas.
@@ -378,7 +414,7 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
                     DataColumn(label: Text('Situação')),
                   ],
                   // Cria uma linha da tabela para cada aluno da lista.
-                  rows: _listaAlunos.map((aluno) {
+                  rows: alunosExibidos.map((aluno) {
                     return DataRow(
                       cells: [
                         DataCell(Text(aluno.id.toString())),

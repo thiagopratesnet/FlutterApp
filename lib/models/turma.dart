@@ -4,6 +4,34 @@
 // testadas sem abrir o navegador nem acessar o Firestore.
 import 'aluno.dart';
 
+/// Remove acentos e converte para minúsculas, para comparar textos
+/// sem diferenciar "João" de "joao".
+String normalizarTexto(String texto) {
+  const comAcento = 'áàâãäéèêëíìîïóòôõöúùûüçñ';
+  const semAcento = 'aaaaaeeeeiiiiooooouuuucn';
+  final minusculo = texto.toLowerCase().trim();
+  final resultado = StringBuffer();
+  for (final letra in minusculo.split('')) {
+    final posicao = comAcento.indexOf(letra);
+    resultado.write(posicao >= 0 ? semAcento[posicao] : letra);
+  }
+  return resultado.toString();
+}
+
+/// Filtra a lista por parte do nome ou da matrícula.
+/// Termo vazio devolve a lista inteira; a lista original não é alterada.
+List<Aluno> filtrarAlunos(List<Aluno> alunos, String termo) {
+  final busca = normalizarTexto(termo);
+  if (busca.isEmpty) return List.of(alunos);
+  return alunos
+      .where(
+        (a) =>
+            normalizarTexto(a.nome).contains(busca) ||
+            a.id.toString().contains(busca),
+      )
+      .toList();
+}
+
 /// Resumo numérico de uma lista de alunos.
 /// Objeto imutável: todos os campos são 'final' e o construtor é 'const'.
 class EstatisticasTurma {

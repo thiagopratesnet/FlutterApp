@@ -60,4 +60,35 @@ void main() {
       expect(e.percentualAprovacao, 50);
     });
   });
+
+  group('Melhoria 3 — busca por nome ou matrícula', () {
+    final turma = [
+      _aluno(1001, 'João Silva', 8.0, 7.0),
+      _aluno(1002, 'Maria Souza', 9.0, 9.0),
+      _aluno(2001, 'Ângela Lima', 5.0, 6.0),
+    ];
+
+    test('Normaliza maiúsculas e acentos', () {
+      expect(normalizarTexto('  ÂNGELA João  '), 'angela joao');
+    });
+
+    test('Termo vazio devolve todos sem alterar a lista original', () {
+      final resultado = filtrarAlunos(turma, '   ');
+      expect(resultado.length, 3);
+      expect(identical(resultado, turma), isFalse);
+    });
+
+    test('Encontra pelo nome sem acento e sem diferenciar maiúsculas', () {
+      expect(filtrarAlunos(turma, 'joao').map((a) => a.id), [1001]);
+      expect(filtrarAlunos(turma, 'ANGELA').map((a) => a.id), [2001]);
+    });
+
+    test('Encontra por parte da matrícula', () {
+      expect(filtrarAlunos(turma, '100').map((a) => a.id), [1001, 1002]);
+    });
+
+    test('Devolve lista vazia quando nada corresponde', () {
+      expect(filtrarAlunos(turma, 'Pedro'), isEmpty);
+    });
+  });
 }
