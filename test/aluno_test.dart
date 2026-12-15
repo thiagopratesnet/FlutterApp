@@ -25,11 +25,7 @@ void main() {
     // Verifica se a classe rejeita identificadores inválidos.
     test('Rejeita matrícula menor ou igual a zero', () {
       expect(
-        () => Aluno(
-          nome: 'Ana',
-          id: -1,
-          anoLetivo: DateTime.now().year,
-        ),
+        () => Aluno(nome: 'Ana', id: -1, anoLetivo: DateTime.now().year),
         throwsA(isA<ArgumentError>()),
       );
     });
@@ -37,11 +33,7 @@ void main() {
     // Verifica se o ano letivo fora do intervalo gera uma exceção.
     test('Rejeita ano letivo fora do intervalo definido', () {
       expect(
-        () => Aluno(
-          nome: 'Ana',
-          id: 2,
-          anoLetivo: 2010,
-        ),
+        () => Aluno(nome: 'Ana', id: 2, anoLetivo: 2010),
         throwsA(isA<ArgumentError>()),
       );
     });
