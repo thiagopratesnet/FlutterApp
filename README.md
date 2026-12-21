@@ -3,7 +3,7 @@
 Aplicação **Flutter Web** integrada ao **Google Firebase Cloud Firestore**, desenvolvida no roteiro prático da disciplina
 **Desenvolvimento Mobile II** (ADS — UESB/UAB, 2026.2).
 
-- **Autor:** Thiago Ferreira Prates Neves — matrícula 202511865 (atividade realizada individualmente)
+- **Dupla:** Thiago Ferreira Prates Neves (polo Brumado) e Marcelo Rian Bomfim Silva (polo Itapetinga)
 - **Branch de entrega:** `semana2`
 - **Projeto Firebase:** `flutterapp-uesb` (Cloud Firestore `(default)`, coleção `alunos`)
 
