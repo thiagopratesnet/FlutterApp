@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Script de apoio para execução no GitHub Codespaces (repositório thiagocloudnet/FlutterApp)
+# Script de apoio para execução no GitHub Codespaces (repositório thiagopratesnet/FlutterApp)
 set -euo pipefail
 
-PROJECT_ID="${1:-flutter-app-3883}"
+PROJECT_ID="${1:-flutterapp-uesb}"
 BRANCH_NAME="${2:-semana2}"
 
 echo "=== [1/6] Instalando e validando Firebase CLI ==="
